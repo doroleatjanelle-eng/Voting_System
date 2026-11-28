@@ -1,1 +1,20 @@
+Must
+1. Student logs in with their student number only.
+2. Email Verification: The system shows a hidden email and the student confirms “Yes, it’s me” or “no’.
+3. A student who has already voted is blocked from voting again.
+4. The student picks one candidate per position.
+5. The student confirms the choices before the vote is submitted
+6. After submitting, the system shows who they voted for, and vote is recorded.
+7. Votes are anonymous, so no vote is linked to a student.
+8. The admin can open and close voting.
+9. Results (Winner and votes per candidate) appear only after voting closes.
+10. The election is recognized only if turnout is at least 50% of registered students.
+
+Should
+1. Turnout is shown per year and block.
+2. An anonymous voter list shows only which blocks voted and which did not.
+3. A student can abstain, and a candidate can run with no opponent.
+4. The student can change their choices before submitting.
+
+Real-world limit: The system lets each student vote only once, and it recognizes the election only if at least 50% of registered students voted.
 
