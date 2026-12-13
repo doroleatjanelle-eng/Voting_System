@@ -18,12 +18,9 @@ public abstract class Person {
     abstract String getDescription();
 
 
-    boolean authenticate(String secret) {
-        return false;
-    }
+    abstract boolean authenticate(String secret);
 
     String getSummary() {
         return name + " (" + getRole() + ") - " + getDescription();
     }
 }
-
