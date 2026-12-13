@@ -1,27 +1,15 @@
-public abstract class Screen {
-    private Input input;
-    private Election election;
-
-    public Screen(Input input, Election election) {
-        this.input = input;
-        this.election = election;
+public class GeneralPosition extends Position {
+    GeneralPosition(int id, String title) {
+        super(id, title);
     }
 
-    protected Input getInput() {
-        return input;
+    @Override
+    int getMaxChoices() {
+        return 1;
     }
 
-    protected Election getElection() {
-        return election;
-    }
-
-    public abstract void show();
-
-    protected double percent(int part, int total) {
-        if (total == 0) {
-            return 0;
-        }
-        return Math.round(part * 1000.0 / total) / 10.0;
+    @Override
+    boolean isOpenTo(Student student) {
+        return true;
     }
 }
-
