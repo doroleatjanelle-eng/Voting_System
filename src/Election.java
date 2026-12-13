@@ -156,12 +156,26 @@ public class Election {
     }
 
     synchronized void abstain(Student student) {
+        if (student == null) {
+            throw new IllegalArgumentException("Student is required.");
+        }
         checkVotingIsOpen();
-        student.markAsAbstained(); 
+        student.markAsAbstained();
         saveStudents();
     }
 
     synchronized void vote(Student student, List<Integer> candidateIds) {
+        if (student == null) {
+            throw new IllegalArgumentException("Student is required.");
+        }
+        if (candidateIds == null) {
+            throw new IllegalArgumentException("Ballot choices are required.");
+        }
+        for (Integer candidateId : candidateIds) {
+            if (candidateId == null) {
+                throw new IllegalArgumentException("Ballot contains an invalid candidate.");
+            }
+        }
         checkVotingIsOpen();
         if (!student.canVote()) {
             throw new IllegalStateException("You have already taken part in this election.");
