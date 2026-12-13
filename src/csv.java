@@ -1,25 +1,34 @@
-public class Input {
-    private Scanner scanner;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.List;
 
-    public Input() {
-        scanner = new Scanner(System.in);
-    }
+public class Csv {
 
-    public String ask(String question) {
-        System.out.println(question + ":");
-        return scanner.nextLine().trim();
-    }
-
-    public int askNumber(String question, int min, int max) {
-        while (true) {
-            String typed = ask(question);
-            for (int number = min; number <= max; number++) {
-                if (typed.equals("" + number)) {
-                    return number;
-                }
+    static List<String[]> read(Path file) throws IOException {
+        List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
+        List<String[]> rows = new ArrayList<>();
+        for (int i = 1; i < lines.size(); i++) {
+            String line = lines.get(i);
+            if (!line.isBlank()) {
+                rows.add(line.split(",", -1));
             }
-            System.out.println("Please type a number from " + min + " to " + max + ".");
         }
+        return rows;
+    }
+
+    static void write(Path file, String header, List<String[]> rows) throws IOException {
+        List<String> lines = new ArrayList<>();
+        lines.add(header);
+        for (String[] row : rows) {
+            lines.add(String.join(",", row));
+        }
+
+        Path temporary = Path.of(file + ".tmp");
+        Files.write(temporary, lines, StandardCharsets.UTF_8);
+        Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
     }
 }
-
