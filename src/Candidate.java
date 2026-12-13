@@ -1,26 +1,38 @@
 public class Candidate extends Person {
-    private String position;
-    private int votes = 0;
+    private final int id;
+    private final String position;
+    private int votes;
 
-    public Candidate(String name, String position) {
+    Candidate(int id, String name, String position, int votes) {
         super(name);
-        if (position == null || position.trim().isEmpty()) {
-            throw new IllegalArgumentException("Position cannot be empty.");
-        }
+        this.id = id;
         this.position = position;
+        this.votes = votes;
     }
 
-    public int getVotes() {
+    int getId() {
+        return id;
+    }
+
+    int getVotes() {
         return votes;
     }
 
-    public void addVote() {
+    void addVote() {
         votes++;
     }
 
+    void clearVotes() {
+        votes = 0;
+    }
+
     @Override
-    public String getDescription() {
+    String getRole() {
+        return "Candidate";
+    }
+
+    @Override
+    String getDescription() {
         return "Candidate for " + position;
     }
 }
-
