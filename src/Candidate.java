@@ -32,6 +32,11 @@ public class Candidate extends Person {
     }
 
     @Override
+    boolean authenticate(String secret) {
+        return false;
+    }
+
+    @Override
     String getDescription() {
         return "Candidate for " + position;
     }
