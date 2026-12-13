@@ -27,9 +27,7 @@ public abstract class Position {
 
     abstract boolean isOpenTo(Student student);
 
-    String getProgram() {
-        return null;
-    }
+    abstract String getProgram();
 
     List<Candidate> getCandidates() {
         return candidates;
