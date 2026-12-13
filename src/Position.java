@@ -1,32 +1,59 @@
-public class Position {
-    private String title;
-    private Candidate[] candidates = new Candidate[3];
+import java.util.ArrayList;
+import java.util.List;
 
-    public Position(String title, String name1, String name2, String name3) {
+public abstract class Position {
+    private final int id;
+    private final String title;
+    private final List<Candidate> candidates = new ArrayList<>();
+
+    Position(int id, String title) {
         if (title == null || title.trim().isEmpty()) {
             throw new IllegalArgumentException("Position title cannot be empty.");
         }
-        if (name1 == null || name2 == null || name3 == null) {
-            throw new IllegalArgumentException("Candidate names cannot be empty.");
-        }
-        if (name1.equals(name2) || name1.equals(name3) || name2.equals(name3)) {
-            throw new IllegalArgumentException("Candidates must be different people.");
-        }
-        this.title = title;
-        candidates[0] = new Candidate(name1, title);
-        candidates[1] = new Candidate(name2, title);
-        candidates[2] = new Candidate(name3, title);
+        this.id = id;
+        this.title = title.trim();
     }
 
-    public String getTitle() {
+    int getId() {
+        return id;
+    }
+
+    String getTitle() {
         return title;
     }
 
-    public Candidate[] getCandidates() {
-        return candidates.clone();
+   
+    abstract int getMaxChoices();
+
+    abstract boolean isOpenTo(Student student);
+
+    String getProgram() {
+        return null;
     }
 
-    public int getTotalVotes() {
+    List<Candidate> getCandidates() {
+        return candidates;
+    }
+
+    void addCandidate(Candidate newCandidate) {
+        for (Candidate candidate : candidates) {
+            if (candidate.getName().equalsIgnoreCase(newCandidate.getName())) {
+                throw new IllegalArgumentException("Candidates must be different people.");
+            }
+        }
+        candidates.add(newCandidate);
+    }
+
+    Candidate findCandidate(int candidateId) {
+        for (Candidate candidate : candidates) {
+            if (candidate.getId() == candidateId) {
+                return candidate;
+            }
+        }
+        return null;
+    }
+
+    int getTotalVotes() {
         int total = 0;
         for (Candidate candidate : candidates) {
             total = total + candidate.getVotes();
@@ -34,7 +61,7 @@ public class Position {
         return total;
     }
 
-    public int getHighestVotes() {
+    int getHighestVotes() {
         int highest = 0;
         for (Candidate candidate : candidates) {
             if (candidate.getVotes() > highest) {
