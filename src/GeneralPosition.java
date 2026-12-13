@@ -9,6 +9,11 @@ public class GeneralPosition extends Position {
     }
 
     @Override
+    String getProgram() {
+        return null;
+    }
+
+    @Override
     boolean isOpenTo(Student student) {
         return true;
     }
