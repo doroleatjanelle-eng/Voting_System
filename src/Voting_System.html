@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supreme Student Council | Voting System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --maroon: #641c33;
+  --maroon-deep: #4d1527;
+  --gold: #d4a63e;
+  --gold-deep: #bf932d;
+  --bg: #f8f6f7;
+  --pink: #f5e7ed;
+  --pink-deep: #efd6df;
+  --ink: #211b20;
+  --muted: #6f656b;
+  --line: #e5dde0;
+  --white: #ffffff;
+  --green: #127622;
+  --green-soft: #e3f3e6;
+  --red: #b3261e;
+  --serif: "Lora", Georgia, "Times New Roman", serif;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; min-height: 100%; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, p { margin: 0; }
+
+button, input, select { font: inherit; color: inherit; }
+
+button { cursor: pointer; }
+
+.serif { font-family: var(--serif); font-weight: 500; }
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: 74px;
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand { display: flex; align-items: center; gap: 14px; }
+
+.brand-badge {
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: var(--maroon);
+  color: var(--white);
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.brand-name { font-size: 20px; font-weight: 700; line-height: 1.15; }
+
+.brand-sub { font-size: 13px; color: var(--muted); line-height: 1.3; }
+
+.nav-link {
+  border: 0;
+  background: transparent;
+  padding: 11px 18px;
+  border-radius: 10px;
+  color: var(--maroon);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.nav-link:hover, .nav-link.active { background: var(--pink-deep); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-size: 13px;
+  font-weight: 700;
+  transition: background 0.15s, transform 0.05s, opacity 0.15s;
+}
+
+.btn:active { transform: translateY(1px); }
+
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.btn.gold { background: var(--gold); color: var(--ink); }
+
+.btn.gold:hover:not(:disabled) { background: var(--gold-deep); }
+
+.btn.maroon { background: var(--maroon); color: var(--white); }
+
+.btn.maroon:hover:not(:disabled) { background: var(--maroon-deep); }
+
+.btn.ghost { background: var(--white); border-color: var(--line); color: var(--ink); }
+
+.btn.ghost:hover:not(:disabled) { background: var(--bg); }
+
+.btn.block { width: 100%; }
+
+.eyebrow {
+  color: var(--maroon);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.lede { color: var(--muted); }
+
+.chip {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--maroon-deep);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.pill {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--pink-deep);
+  color: var(--maroon);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.pill.green { background: var(--green-soft); color: var(--green); }
+
+label { display: block; font-size: 12px; font-weight: 700; }
+
+label > input, label > select { margin-top: 6px; }
+
+input, select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+input:focus, select:focus {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+  background: var(--white);
+}
+
+input:disabled { opacity: 0.7; cursor: not-allowed; }
+
+.alert {
+  padding: 11px 14px;
+  border-radius: 8px;
+  background: var(--pink);
+  color: var(--red);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.alert[hidden], label[hidden] { display: none; }
+
+.login-wrap {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 28px;
+}
+
+.login-card {
+  width: min(1020px, 100%);
+  min-height: 560px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--white);
+}
+
+.login-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 36px 40px;
+  background: var(--maroon);
+  color: var(--white);
+}
+
+.login-hero h1 {
+  margin-top: 56px;
+  font-family: var(--serif);
+  font-size: clamp(40px, 5.2vw, 64px);
+  font-weight: 500;
+  line-height: 1.05;
+}
+
+.login-hero .sub { margin-top: 44px; font-size: 28px; font-weight: 300; opacity: 0.9; }
+
+.login-hero hr {
+  width: 100%;
+  margin-top: auto;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding: 40px 44px;
+}
+
+.login-form h2 { font-family: var(--serif); font-size: 36px; font-weight: 500; line-height: 1.1; }
+
+.login-form .lede { margin-top: -8px; }
+
+.status-line {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--pink);
+  color: var(--maroon);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.text-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--maroon);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  align-self: flex-start;
+}
+
+.stage {
+  min-height: calc(100vh - 74px);
+  display: grid;
+  place-items: center;
+  padding: 32px 20px;
+}
+
+.stage.maroon { background: var(--maroon); align-items: start; }
+
+.notice-card {
+  width: min(604px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--white);
+}
+
+.notice-card h1 { font-family: var(--serif); font-size: 44px; font-weight: 500; line-height: 1.12; }
+
+.notice-card .pill { align-self: flex-start; }
+
+.dialog-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  background: var(--bg);
+}
+
+.dialog-layer .stage { flex: 1; }
+
+.dialog-actions { display: grid; gap: 10px; margin-top: 6px; }
+
+.dialog-actions.two { grid-template-columns: 1fr 1fr; }
+
+.dialog-actions.two .btn:only-child { grid-column: 1 / -1; }
+
+@media (max-width: 520px) {
+  .dialog-actions.two { grid-template-columns: 1fr; }
+}
+
+.options-card {
+  width: min(900px, 100%);
+  margin-top: 28px;
+  padding: 36px 40px 40px;
+  border-radius: 16px;
+  background: var(--white);
+}
+
+.options-card h1 { font-family: var(--serif); font-size: 38px; font-weight: 500; color: var(--maroon); }
+
+.options-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  margin: 28px 0;
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 20px 22px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--white);
+  text-align: center;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.option:hover { border-color: var(--maroon); }
+
+.option.selected { background: var(--pink-deep); border-color: var(--maroon); }
+
+.option strong { color: var(--maroon); font-size: 30px; font-weight: 800; letter-spacing: 0.02em; }
+
+.option span { color: var(--muted); font-size: 12px; }
+
+.options-card .btn { display: flex; width: min(520px, 100%); margin: 0 auto; }
+
+.ballot { width: min(1060px, 100%); margin: 0 auto; padding: 8px 0 40px; }
+
+.ballot > h1 { margin-bottom: 8px; color: var(--white); font-family: var(--serif); font-size: 40px; font-weight: 500; }
+
+.ballot > .lede { margin-bottom: 26px; color: rgba(255, 255, 255, 0.75); }
+
+.ballot-grid { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 24px; align-items: stretch; }
+
+.position-card { padding: 22px 22px 18px; border-radius: 14px; background: var(--white); }
+
+.position-card h3 { color: var(--maroon); font-size: 20px; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; }
+
+.position-card .hint { margin: 2px 0 14px; color: var(--muted); font-size: 11px; }
+
+.candidate {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 11px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: var(--white);
+  text-align: left;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.candidate:hover { border-color: var(--maroon); }
+
+.candidate.selected { background: var(--pink); border-color: var(--maroon); }
+
+.candidate .num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  background: var(--maroon);
+  color: var(--white);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.candidate.selected .num { background: var(--gold); color: var(--ink); }
+
+.candidate strong { display: block; font-size: 14px; }
+
+.candidate small { display: block; color: var(--muted); font-size: 12px; }
+
+.action-bar {
+  position: sticky;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 28px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: var(--white);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+}
+
+.action-bar .count { font-size: 13px; font-weight: 600; }
+
+.action-bar .count em { display: block; color: var(--red); font-size: 12px; font-style: normal; font-weight: 500; }
+
+.confirm-card {
+  width: min(860px, 100%);
+  margin: 28px auto 40px;
+  padding: 32px 34px;
+  border-radius: 14px;
+  background: var(--white);
+}
+
+.confirm-card h1 { font-family: var(--serif); font-size: 38px; font-weight: 500; }
+
+.confirm-card .lede { margin-bottom: 18px; }
+
+.review-row { margin-top: 10px; padding: 10px 16px 12px; border-radius: 8px; background: var(--bg); }
+
+.review-row small { display: block; color: var(--maroon); font-size: 10px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
+
+.review-row strong { font-size: 19px; font-weight: 700; }
+
+.review-row strong.blank { color: var(--muted); font-size: 15px; font-weight: 500; font-style: italic; }
+
+.confirm-note { margin: 16px 0 12px; color: var(--muted); font-size: 12px; }
+
+.button-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+.results-page { width: min(1060px, 100%); margin: 0 auto; padding: 36px 20px 60px; }
+
+.results-page h1 { margin-bottom: 18px; font-family: var(--serif); font-size: 42px; font-weight: 500; }
+
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 22px;
+  border-radius: 10px;
+  background: var(--maroon);
+  color: var(--white);
+}
+
+.banner.warn { background: #5b4a50; }
+
+.banner strong { display: block; font-size: 17px; }
+
+.banner p { margin-top: 2px; color: rgba(255, 255, 255, 0.8); font-size: 12px; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 14px 0; }
+
+.tile { padding: 14px 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--white); }
+
+.tile small { display: block; color: var(--muted); font-size: 11px; font-weight: 600; }
+
+.tile strong { display: block; font-size: 26px; font-weight: 800; line-height: 1.25; }
+
+.tile em:empty { display: none; }
+
+.tile em { display: block; color: var(--muted); font-size: 11px; font-style: normal; }
+
+.panel { margin-top: 14px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--white); }
+
+.panel h3 { color: var(--maroon); font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+
+.table { margin-top: 10px; font-size: 12px; }
+
+.table .row { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-top: 1px solid var(--bg); }
+
+.table .row.head { border-top: 0; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 11px; font-weight: 600; }
+
+.table .row b { font-variant-numeric: tabular-nums; }
+
+.table .row span small { margin-left: 6px; color: var(--muted); }
+
+.result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+
+.result-card { padding: 16px 20px 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--white); }
+
+.result-card h3 { margin-bottom: 8px; color: var(--maroon); font-size: 10.5px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; }
+
+.bar-row { margin-bottom: 12px; }
+
+.bar-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 13px; font-weight: 700; }
+
+.bar-top .mark { margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--gold); color: var(--maroon-deep); font-size: 9px; font-weight: 800; letter-spacing: 0.05em; }
+
+.bar-top span:last-child { font-variant-numeric: tabular-nums; }
+
+.bar-top small { color: var(--muted); font-size: 11px; font-weight: 500; }
+
+.bar { height: 6px; margin-top: 4px; border-radius: 999px; background: var(--pink); overflow: hidden; }
+
+.bar i { display: block; height: 100%; border-radius: 999px; background: var(--gold); }
+
+.bar i.lead { background: var(--maroon); }
+
+.admin-login {
+  min-height: calc(100vh - 74px);
+  display: grid;
+  grid-template-columns: minmax(300px, 420px) 1fr;
+}
+
+.admin-hero { padding: 56px 44px; background: var(--maroon); color: var(--white); }
+
+.admin-hero .tag { color: var(--gold); font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+
+.admin-hero h1 { margin-top: 32px; font-family: var(--serif); font-size: 56px; font-weight: 500; line-height: 1.1; }
+
+.admin-hero .sub { margin-top: 14px; font-size: 32px; font-weight: 300; opacity: 0.9; }
+
+.admin-hero p.copy { margin-top: 32px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.25); font-size: 14px; opacity: 0.85; }
+
+.admin-hero .chip { margin-top: 24px; font-size: 12px; }
+
+.admin-form-wrap { display: grid; place-items: center; padding: 24px 40px; }
+
+.admin-form { width: min(680px, 100%); display: flex; flex-direction: column; gap: 20px; }
+
+.admin-form .eyebrow { font-size: 14px; }
+
+.admin-form .lede { margin-top: -10px; font-size: 17px; }
+
+.admin-form label { font-size: 15px; }
+
+.admin-form input { min-height: 60px; font-size: 20px; letter-spacing: 0.2em; }
+
+.admin-form .btn { min-height: 60px; font-size: 17px; }
+
+.admin-form .alert { padding: 15px 18px; font-size: 15px; }
+
+.admin-form h2 { font-family: var(--serif); font-size: 52px; line-height: 1.1; font-weight: 500; }
+
+.admin-form .fine { color: var(--maroon); font-size: 14px; }
+
+.workspace { min-height: calc(100vh - 74px); display: grid; grid-template-columns: 300px 1fr; }
+
+.sidebar { padding: 32px 20px; background: var(--white); border-right: 1px solid var(--line); }
+
+.sidebar .label { padding: 0 16px 14px; color: var(--muted); font-size: 13px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+
+.side-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 8px;
+  padding: 17px 18px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 18px;
+  text-align: left;
+}
+
+.side-item::before { content: ""; width: 12px; height: 12px; border: 1.5px solid var(--muted); border-radius: 50%; }
+
+.side-item:hover { background: var(--bg); }
+
+.side-item.active { background: var(--pink-deep); color: var(--maroon); font-weight: 700; }
+
+.side-item.active::before { border-color: var(--maroon); background: var(--maroon); }
+
+.main { min-width: 0; padding: 44px 52px 70px; font-size: 16px; }
+
+.main.maroon { background: var(--maroon); }
+
+.main > h1 { font-family: var(--serif); font-size: 50px; font-weight: 500; line-height: 1.15; }
+
+.main.maroon > h1, .main.maroon > .lede { color: var(--white); }
+
+.main > .lede { margin: 4px 0 20px; }
+
+.main > .eyebrow { margin-bottom: 4px; }
+
+.main > .lede { font-size: 17px; }
+
+.main .eyebrow { font-size: 14px; }
+
+.main label { font-size: 15px; }
+
+.main input, .main select { min-height: 52px; font-size: 16px; }
+
+.main .btn { min-height: 54px; padding: 12px 28px; font-size: 16px; }
+
+.main .panel { padding: 26px 28px; }
+
+.main .panel-head h3.plain, .main .card-grid h3.plain { font-size: 22px; }
+
+.main .panel-head span { font-size: 14px; }
+
+.main .pos { padding: 18px 20px; }
+
+.main .pos-head h4 { font-size: 18px; }
+
+.main .pos-head small { font-size: 12px; }
+
+.main .cand-row { gap: 10px; margin-bottom: 8px; }
+
+.main .cand-row input { min-height: 48px; font-size: 16px; }
+
+.main .cand-row .tick { font-size: 15px; }
+
+.main .icon-btn { font-size: 24px; padding: 6px 12px; }
+
+.main .link-btn { font-size: 15px; padding: 8px 0; }
+
+.main .link-btn.danger { font-size: 14px; }
+
+.main .locked { padding: 18px 22px; }
+
+.main .locked strong { font-size: 17px; }
+
+.main .locked span { font-size: 14px; }
+
+.main .pill { font-size: 12px; padding: 6px 12px; }
+
+.main .tile { padding: 20px 24px; }
+
+.main .tile small { font-size: 14px; }
+
+.main .tile strong { font-size: 38px; }
+
+.main .tile em:empty { display: none; }
+
+.tile em { font-size: 13px; }
+
+.main .window-time { font-size: 32px; }
+
+.main .close-row { padding: 22px 26px; }
+
+.main .close-row strong { font-size: 18px; }
+
+.main .close-row span { font-size: 14px; }
+
+.main .setup-foot { padding: 20px 26px; }
+
+.main .checks { font-size: 15px; gap: 4px; }
+
+.main .banner { padding: 22px 28px; }
+
+.main .banner strong { font-size: 22px; }
+
+.main .banner p { font-size: 14px; }
+
+.main .panel h3 { font-size: 13px; }
+
+.main .table { font-size: 15px; }
+
+.main .table .row { padding: 8px 0; }
+
+.main .table .row.head { font-size: 13px; }
+
+.main .result-card { padding: 22px 26px 10px; }
+
+.main .result-card h3 { font-size: 13px; }
+
+.main .bar-top { font-size: 16px; }
+
+.main .bar-top small { font-size: 13px; }
+
+.main .bar-top .mark { font-size: 11px; }
+
+.main .bar { height: 8px; }
+
+
+.locked {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 18px 0;
+  padding: 14px 18px;
+  border-radius: 8px;
+  background: var(--pink);
+}
+
+.locked strong { display: block; color: var(--maroon); }
+
+.locked span { color: var(--muted); font-size: 12px; }
+
+.locked .pill { background: var(--white); }
+
+.main.maroon .panel { border: 0; }
+
+.panel-head { display: flex; align-items: baseline; justify-content: space-between; }
+
+.panel-head h3.plain { color: var(--ink); font-family: var(--serif); font-size: 17px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+
+.panel-head span { color: var(--muted); font-size: 11px; }
+
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+
+.field-row { margin-top: 12px; }
+
+.pos-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+
+.pos { padding: 14px 16px; border-radius: 8px; background: var(--bg); }
+
+.pos-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+
+.pos-head h4 { color: var(--maroon); font-size: 14px; font-weight: 800; }
+
+.pos-head small { margin-left: 6px; color: var(--muted); font-size: 10px; font-weight: 600; }
+
+.cand-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+
+.cand-row .tick { color: var(--green); font-size: 12px; font-weight: 800; }
+
+.cand-row input { min-height: 38px; background: var(--white); }
+
+.icon-btn { border: 0; background: transparent; padding: 4px 8px; border-radius: 6px; color: var(--muted); font-size: 16px; line-height: 1; }
+
+.icon-btn:hover { background: var(--pink-deep); color: var(--maroon); }
+
+.link-btn { border: 0; background: none; padding: 4px 0; color: var(--maroon); font-size: 12px; font-weight: 700; }
+
+.link-btn:hover { text-decoration: underline; }
+
+.link-btn.danger { color: var(--red); font-size: 11px; }
+
+.add-position { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+
+.add-position label { flex: 1 1 180px; }
+
+.add-position .btn { min-height: 44px; }
+
+.setup-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 14px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: var(--white);
+}
+
+.checks { display: flex; flex-direction: column; gap: 2px; font-size: 11px; font-weight: 600; }
+
+.checks .ok { color: var(--green); }
+
+.checks .bad { color: var(--red); }
+
+.checks .note { color: var(--muted); font-weight: 500; }
+
+.checks .note.err { color: var(--red); }
+
+.card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+
+.card-grid .panel { margin-top: 0; min-height: 150px; }
+
+.card-grid h3.plain { color: var(--ink); font-family: var(--serif); font-size: 16px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+
+.window-time { margin: 8px 0; color: var(--maroon); font-family: var(--serif); font-size: 26px; }
+
+.close-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 14px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--white); }
+
+.close-row strong { display: block; }
+
+.close-row span { color: var(--muted); font-size: 12px; }
+
+.loading { padding: 60px 0; color: var(--muted); text-align: center; }
+
+@media (max-width: 860px) {
+  .login-card { grid-template-columns: 1fr; }
+  .login-hero { padding: 28px; }
+  .login-hero h1 { margin-top: 28px; }
+  .login-hero .sub { margin-top: 20px; }
+  .login-hero hr { margin-top: 28px; }
+  .login-form { padding: 28px; }
+  .ballot-grid, .result-grid, .pos-grid, .card-grid, .options-grid { grid-template-columns: 1fr; }
+  .tiles { grid-template-columns: 1fr 1fr; }
+  .admin-login { grid-template-columns: 1fr; }
+  .admin-hero { padding: 32px 24px; }
+  .admin-hero h1 { font-size: 40px; }
+  .admin-form h2 { font-size: 36px; }
+  .admin-form-wrap { padding: 28px 20px; }
+  .workspace { grid-template-columns: 1fr; }
+  .sidebar { display: flex; flex-wrap: wrap; gap: 4px; padding: 12px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .sidebar .label { width: 100%; padding-bottom: 4px; }
+  .side-item { width: auto; margin: 0; padding: 12px 14px; font-size: 16px; }
+  .brand-name { font-size: 16px; }
+  .brand-badge { font-size: 12px; padding: 8px 10px; }
+  .main { padding: 28px 18px 52px; }
+  .main > h1 { font-size: 36px; }
+  .main { padding: 24px 16px 48px; }
+  .topbar { padding: 0 16px; }
+  .options-card, .confirm-card { padding: 24px 20px; }
+  .two, .button-row { grid-template-columns: 1fr; }
+  .setup-foot, .action-bar, .close-row { flex-direction: column; align-items: stretch; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const app = document.getElementById('app');
+
+let mode = '';
+let token = '';
+let student = null;
+let electionStatus = '';
+
+let chosenOption = '';
+let ballot = [];
+let picks = [];
+
+let adminPage = 'setup';
+let setup = null;
+let stats = null;
+let results = null;
+let saveMessage = '';
+let saveFailed = false;
+
+let saveTimer = null;
+let refreshTimer = null;
+
+const ELECTION_WORDS = { SETUP: 'Not started', OPEN: 'Open', CLOSED: 'Closed' };
+
+
+async function getData(address) {
+  return request(address, { method: 'GET' });
+}
+
+async function sendData(address, values) {
+  return request(address, { method: 'POST', body: new URLSearchParams(values) });
+}
+
+async function request(address, options) {
+  options.headers = { 'X-Token': token };
+  const response = await fetch(address, options);
+  const data = await response.json();
+  if (!response.ok) {
+    const error = new Error(data.error);
+    error.status = response.status;
+    throw error;
+  }
+  return data;
+}
+
+
+function safe(text) {
+  return String(text)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
+function show(html) {
+  clearInterval(refreshTimer);
+  app.innerHTML = html;
+  window.scrollTo(0, 0);
+}
+
+function topBar(rightSide) {
+  const subtitle = mode === 'admin' ? 'Voting System / ADMIN' : 'Voting System';
+  return `
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">SorSu - BC</span>
+        <div><div class="brand-name">Supreme Student Council</div><div class="brand-sub">${subtitle}</div></div>
+      </div>
+      <div>${rightSide}</div>
+    </header>`;
+}
+
+function resultsLink() {
+  return '<button class="nav-link" onclick="showResults()">Results</button>';
+}
+
+function messageCard(label, heading, text, buttons) {
+  return `
+    <section class="notice-card">
+      <span class="pill">${safe(label)}</span>
+      <h1>${safe(heading)}</h1>
+      <p class="lede">${safe(text)}</p>
+      ${buttons}
+    </section>`;
+}
+
+function showMessagePage(label, heading, text) {
+  const button = '<button class="btn ghost block" onclick="backToLogin()">Back to sign in</button>';
+  show(`${topBar(resultsLink())}<main class="stage">${messageCard(label, heading, text, button)}</main>`);
+}
+
+function popup(label, heading, text, yesText, noText) {
+  return new Promise(function (answer) {
+    const layer = document.createElement('div');
+    layer.className = 'dialog-layer';
+
+    const noButton = noText ? `<button class="btn ghost" id="popup-no">${safe(noText)}</button>` : '';
+    const buttons = `<div class="dialog-actions two">${noButton}<button class="btn gold" id="popup-yes">${safe(yesText)}</button></div>`;
+    layer.innerHTML = `${topBar('')}<main class="stage">${messageCard(label, heading, text, buttons)}</main>`;
+    document.body.appendChild(layer);
+
+    function close(result) {
+      layer.remove();
+      answer(result);
+    }
+    document.getElementById('popup-yes').onclick = () => close(true);
+    if (noText) {
+      document.getElementById('popup-no').onclick = () => close(false);
+    }
+    document.getElementById('popup-yes').focus();
+  });
+}
+
+function errorPopup(message) {
+  return popup('Notice', 'Something went wrong', message, 'OK', '');
+}
+
+function showAlert(message) {
+  const box = document.getElementById('login-alert');
+  box.textContent = message;
+  box.hidden = false;
+}
+
+
+function showStudentLogin() {
+  show(`
+    <main class="login-wrap">
+      <section class="login-card">
+        <aside class="login-hero">
+          <span class="chip">SORSU - Bulan Campus</span>
+          <h1>Supreme<br>Student<br>Council</h1>
+          <p class="sub">Voting System</p>
+          <hr>
+        </aside>
+        <form class="login-form" onsubmit="studentLogin(event)" autocomplete="off" novalidate>
+          <p class="eyebrow">Student access</p>
+          <h2>Sign in to vote</h2>
+          <p class="lede">Use the credentials issued with your student ID.</p>
+          <div class="alert" id="login-alert" hidden></div>
+          <label>Student Number
+            <input id="student-number" placeholder="e.g. 202601232" autofocus>
+          </label>
+          <label>Student password
+            <input id="student-password" type="password" placeholder="Enter assigned password">
+          </label>
+          <button class="btn gold block" type="submit">Sign in</button>
+          <div class="status-line"><span>Voting Status:</span><span>${ELECTION_WORDS[electionStatus]}</span></div>
+          <button class="text-link" type="button" onclick="showResults()">View election results</button>
+        </form>
+      </section>
+    </main>`);
+}
+
+async function studentLogin(event) {
+  event.preventDefault();
+  const number = document.getElementById('student-number').value.trim();
+  const password = document.getElementById('student-password').value;
+  if (!number || !password) {
+    showAlert('Please enter your student number and password.');
+    return;
+  }
+  try {
+    student = await sendData('/api/student/login', { studentId: number, password: password });
+  } catch (error) {
+    showAlert(error.message);
+    return;
+  }
+  token = student.token;
+  chosenOption = '';
+
+  if (student.votingStatus !== 'NOT_VOTED') {
+    const what = student.votingStatus === 'ABSTAINED' ? 'abstained' : 'voted';
+    showMessagePage('Status check', `You have already ${what}`,
+      "Your participation has already been recorded. You can't submit another ballot.");
+  } else if (student.electionStatus === 'SETUP') {
+    showMessagePage('Not started', 'Voting has not started',
+      'The administrator has not opened voting yet. Please check back later.');
+  } else if (student.electionStatus === 'CLOSED') {
+    showMessagePage('Voting closed', 'Voting has ended',
+      'The election is closed and ballots are no longer accepted. You can view the results.');
+  } else {
+    showOptions();
+  }
+}
+
+async function backToLogin() {
+  if (token) {
+    await sendData('/api/student/logout', {}).catch(() => {});
+  }
+  token = '';
+  student = null;
+  electionStatus = (await getData('/api/state')).status;
+  showStudentLogin();
+}
+
+async function studentError(error) {
+  await backToLogin();
+  showAlert(error.message);
+}
+
+
+function showOptions() {
+  const selected = (option) => chosenOption === option ? 'option selected' : 'option';
+  show(`
+    ${topBar('')}
+    <main class="stage maroon">
+      <section class="options-card">
+        <h1>Options for Voting</h1>
+        <div class="options-grid">
+          <button class="${selected('vote')}" onclick="chooseOption('vote')">
+            <strong>VOTE</strong>
+            <span>Students will proceed to vote and choose the candidate they want for each position.</span>
+          </button>
+          <button class="${selected('abstain')}" onclick="chooseOption('abstain')">
+            <strong>ABSTAIN</strong>
+            <span>Students that chose abstain will not choose candidates for any position, but their participation is still recorded.</span>
+          </button>
+        </div>
+        <button class="btn gold" onclick="optionsDone()" ${chosenOption ? '' : 'disabled'}>Done</button>
+      </section>
+    </main>`);
+}
+
+function chooseOption(option) {
+  chosenOption = option;
+  showOptions();
+}
+
+async function optionsDone() {
+  if (chosenOption === 'vote') {
+    startBallot();
+    return;
+  }
+  const sure = await popup('Confirm', 'Abstain from this election?',
+    'Your participation will be recorded and you will not be able to vote afterwards.', 'Yes, abstain', 'Go back');
+  if (!sure) {
+    return;
+  }
+  try {
+    await sendData('/api/student/abstain', {});
+    token = '';
+    showThanks('Abstention recorded', 'Thank you for taking your part',
+      'You chose to abstain. No candidate was selected, and your participation has been recorded.');
+  } catch (error) {
+    studentError(error);
+  }
+}
+
+function showThanks(label, heading, text) {
+  const button = '<button class="btn gold block" onclick="backToLogin()">Done</button>';
+  show(`${topBar('')}<main class="stage">${messageCard(label, heading, text, button)}</main>`);
+}
+
+
+async function startBallot() {
+  try {
+    ballot = (await getData('/api/student/ballot')).positions;
+  } catch (error) {
+    studentError(error);
+    return;
+  }
+  picks = ballot.map(() => []);
+  showBallot('');
+}
+
+function showBallot(warning) {
+  let cards = '';
+  ballot.forEach(function (position, p) {
+    let rows = '';
+    position.candidates.forEach(function (candidate, c) {
+      const picked = picks[p].includes(candidate.id);
+      rows += `
+        <button class="candidate${picked ? ' selected' : ''}" onclick="pickCandidate(${p}, ${candidate.id})">
+          <span class="num">${picked ? '✓' : String(c + 1).padStart(2, '0')}</span>
+          <span><strong>${safe(candidate.name)}</strong><small>${safe(candidate.description)}</small></span>
+        </button>`;
+    });
+    const hint = position.max > 1 ? `Choose up to ${position.max}` : 'Choose 1';
+    const programOnly = position.program ? ' · your program only' : '';
+    cards += `
+      <article class="position-card">
+        <h3>${safe(position.title)}</h3>
+        <p class="hint">${hint}${programOnly} · tap again to clear</p>
+        ${rows}
+      </article>`;
+  });
+
+  const answered = picks.filter((list) => list.length > 0).length;
+  const scroll = window.scrollY;
+  show(`
+    ${topBar('')}
+    <main class="stage maroon">
+      <div class="ballot">
+        <h1>Choose A Candidate</h1>
+        <p class="lede">Signed in as ${safe(student.name)} · ${safe(student.program)}. Positions left blank will not be counted.</p>
+        <div class="ballot-grid">${cards}</div>
+        <div class="action-bar">
+          <div class="count">${answered} of ${ballot.length} positions selected<em>${safe(warning)}</em></div>
+          <button class="btn gold" onclick="reviewBallot()">Review ballot</button>
+        </div>
+      </div>
+    </main>`);
+  window.scrollTo(0, scroll);
+}
+
+function pickCandidate(p, id) {
+  const max = ballot[p].max;
+  if (picks[p].includes(id)) {
+    picks[p] = picks[p].filter((other) => other !== id);
+  } else if (max === 1) {
+    picks[p] = [id];
+  } else if (picks[p].length < max) {
+    picks[p].push(id);
+  } else {
+    showBallot(`You can choose up to ${max} candidates for ${ballot[p].title}.`);
+    return;
+  }
+  showBallot('');
+}
+
+function reviewBallot() {
+  if (picks.every((list) => list.length === 0)) {
+    showBallot('Select at least one candidate, or go back and choose Abstain.');
+    return;
+  }
+  let rows = '';
+  ballot.forEach(function (position, p) {
+    const names = position.candidates.filter((c) => picks[p].includes(c.id)).map((c) => safe(c.name));
+    const choice = names.length ? `<strong>${names.join(' &amp; ')}</strong>` : '<strong class="blank">Left blank</strong>';
+    rows += `<div class="review-row"><small>Student Council ${safe(position.title)}</small>${choice}</div>`;
+  });
+  show(`
+    ${topBar('')}
+    <main class="stage maroon">
+      <section class="confirm-card">
+        <h1>Confirm your vote</h1>
+        <p class="lede">Please confirm your vote by rechecking your choices.</p>
+        ${rows}
+        <p class="confirm-note">After confirming, you can't change your ballot.</p>
+        <div class="button-row">
+          <button class="btn ghost" onclick="showBallot('')">Go Back</button>
+          <button class="btn gold" onclick="submitVote(this)">Confirm</button>
+        </div>
+      </section>
+    </main>`);
+}
+
+async function submitVote(button) {
+  button.disabled = true;
+  const values = picks.flat().map((id) => ['candidate', id]);
+  try {
+    await sendData('/api/student/vote', values);
+    token = '';
+    showThanks('Ballot recorded', 'Thank you for voting', 'Your ballot has been submitted.');
+  } catch (error) {
+    studentError(error);
+  }
+}
+
+
+async function showResults() {
+  let data;
+  try {
+    data = await getData('/api/results');
+  } catch (error) {
+    errorPopup(error.message);
+    return;
+  }
+  if (!data.available) {
+    const label = data.status === 'SETUP' ? 'Not started' : 'Voting in progress';
+    showMessagePage(label, 'Results not available yet.', 'Results and turnout will be published after the election ends.');
+    return;
+  }
+  show(`
+    ${topBar(resultsLink())}
+    <main class="results-page">
+      ${resultsContent(data)}
+      <button class="btn ghost" style="margin-top:20px" onclick="backToLogin()">Back to sign in</button>
+    </main>`);
+}
+
+function resultsContent(data) {
+  const turnout = `<span class="chip">${data.turnout}% TURNOUT</span>`;
+  let banner;
+  if (data.recognized) {
+    banner = `<div class="banner"><div><strong>Election recognized</strong><p>${data.participated} of ${data.eligible} eligible students participated, including ${data.abstained} abstentions. The recognition threshold is 50%.</p></div>${turnout}</div>`;
+  } else {
+    banner = `<div class="banner warn"><div><strong>Election not recognized</strong><p>${data.participated} of ${data.eligible} eligible students participated. The 50% threshold was not reached, so no winners are recognized.</p></div>${turnout}</div>`;
+  }
+
+  let cards = '';
+  for (const position of data.positions) {
+    const highest = Math.max(0, ...position.candidates.map((c) => c.votes));
+    let bars = '';
+    for (const candidate of position.candidates) {
+      const mark = candidate.mark ? `<span class="mark">${candidate.mark}</span>` : '';
+      const lead = highest > 0 && candidate.votes === highest ? 'lead' : '';
+      bars += `
+        <div class="bar-row">
+          <div class="bar-top"><span>${safe(candidate.name)}${mark}</span><span>${candidate.votes} <small>${candidate.percent}%</small></span></div>
+          <div class="bar"><i class="${lead}" style="width:${candidate.percent}%"></i></div>
+        </div>`;
+    }
+    cards += `<article class="result-card"><h3>Supreme Student Council : ${safe(position.title)}</h3>${bars}</article>`;
+  }
+
+  return `
+    <h1>Election results</h1>
+    ${banner}
+    <div class="tiles">
+      ${tile('Eligible students', data.eligible)}
+      ${tile('Voted', data.voted)}
+      ${tile('Abstained', data.abstained)}
+      ${tile('Did not vote', data.notVoted)}
+    </div>
+    ${turnoutTable('Turnout by year &amp; block', 'Year / block', data.byYearBlock)}
+    ${turnoutTable('Turnout by program', 'Program', data.byProgram)}
+    <div class="result-grid">${cards}</div>`;
+}
+
+function tile(label, number, note = '') {
+  return `<div class="tile"><small>${label}</small><strong>${number}</strong><em>${note}</em></div>`;
+}
+
+function turnoutTable(heading, column, groups) {
+  let rows = '';
+  for (const group of groups) {
+    const abstained = group.abstained ? `<small>${group.abstained} abstained</small>` : '';
+    rows += `<div class="row"><span>${safe(group.label)}${abstained}</span><b>${group.voted} / ${group.total}</b></div>`;
+  }
+  return `
+    <section class="panel">
+      <h3>${heading}</h3>
+      <div class="table"><div class="row head"><span>${column}</span><span>Voted / eligible</span></div>${rows}</div>
+    </section>`;
+}
+
+
+function showAdminLogin() {
+  show(`
+    ${topBar('')}
+    <div class="admin-login">
+      <aside class="admin-hero">
+        <span class="tag">SOR-SU • Administrator</span>
+        <h1>Supreme<br>Student<br>Council</h1>
+        <p class="sub">Voting System</p>
+        <p class="copy">A secure workspace for preparing, opening and closing the student council election.</p>
+        <span class="chip">This page is for admins only</span>
+        <p class="copy" style="border:0;padding-top:0;margin-top:14px">Admins manage the election, never the ballot choices. Voter identities are kept separate from selections.</p>
+      </aside>
+      <div class="admin-form-wrap">
+        <form class="admin-form" onsubmit="adminLogin(event)" autocomplete="off" novalidate>
+          <p class="eyebrow">Admin access</p>
+          <h2>Sign in with your PIN</h2>
+          <p class="lede">Enter the administrator PIN to manage the election.</p>
+          <div class="alert" id="login-alert" hidden></div>
+          <label>Administrator PIN
+            <input id="admin-pin" type="password" inputmode="numeric" placeholder="••••" autofocus>
+          </label>
+          <button class="btn gold block" type="submit">Sign in</button>
+          <p class="fine">Admin access cannot vote or abstain.</p>
+        </form>
+      </div>
+    </div>`);
+}
+
+async function adminLogin(event) {
+  event.preventDefault();
+  const pin = document.getElementById('admin-pin');
+  try {
+    token = (await sendData('/api/admin/login', { pin: pin.value })).token;
+  } catch (error) {
+    showAlert(error.message);
+    pin.value = '';
+    return;
+  }
+  openAdminPage('setup');
+}
+
+async function adminLogout() {
+  await sendData('/api/admin/logout', {}).catch(() => {});
+  token = '';
+  showAdminLogin();
+}
+
+function adminError(error) {
+  if (error.status === 401) {
+    token = '';
+    showAdminLogin();
+    showAlert(error.message);
+  } else {
+    errorPopup(error.message);
+  }
+}
+
+async function openAdminPage(page) {
+  if (saveTimer) {
+    await saveNow();
+  }
+  adminPage = page;
+  saveMessage = '';
+  saveFailed = false;
+  try {
+    if (page === 'setup') {
+      setup = await getData('/api/admin/setup');
+    } else if (page === 'control') {
+      stats = await getData('/api/admin/stats');
+    } else {
+      results = await getData('/api/results');
+    }
+  } catch (error) {
+    adminError(error);
+    return;
+  }
+  showAdmin();
+}
+
+function showAdmin() {
+  const menu = (page, label) =>
+    `<button class="side-item${adminPage === page ? ' active' : ''}" onclick="openAdminPage('${page}')">${label}</button>`;
+  show(`
+    ${topBar('<button class="nav-link" onclick="adminLogout()">Sign out</button>')}
+    <div class="workspace">
+      <nav class="sidebar">
+        <div class="label">Workspace</div>
+        ${menu('setup', 'Election setup')}
+        ${menu('control', 'Voting control')}
+        ${menu('results', 'Results')}
+      </nav>
+      <section class="main${adminPage === 'setup' ? ' maroon' : ''}" id="admin-main"></section>
+    </div>`);
+
+  if (adminPage === 'setup') {
+    drawSetup();
+  } else if (adminPage === 'control') {
+    drawControl();
+    if (stats.status === 'OPEN') {
+      refreshTimer = setInterval(refreshStats, 5000);
+    }
+  } else {
+    drawAdminResults();
+  }
+}
+
+function drawMain(html) {
+  document.getElementById('admin-main').innerHTML = html;
+}
+
+
+function drawSetup() {
+  const editable = setup.status === 'SETUP';
+  const disabled = editable ? '' : 'disabled';
+
+  let positions = '';
+  setup.positions.forEach(function (position, p) {
+    let rows = '';
+    position.candidates.forEach(function (name, c) {
+      const removeButton = editable ? `<button class="icon-btn" title="Remove candidate" onclick="removeCandidate(${p}, ${c})">×</button>` : '';
+      rows += `
+        <div class="cand-row">
+          <span class="tick">✓</span>
+          <input class="cand-input" value="${safe(name)}" placeholder="Candidate name" oninput="typeCandidate(${p}, ${c}, this.value)" ${disabled}>
+          ${removeButton}
+        </div>`;
+    });
+    const programOnly = position.program ? '<small>program only</small>' : '';
+    const removePositionButton = editable ? `<button class="link-btn danger" onclick="removePosition(${p})">Remove</button>` : '';
+    const addButton = editable ? `<button class="link-btn" onclick="addCandidate(${p})">+ Add candidate</button>` : '';
+    positions += `
+      <div class="pos" id="pos-${p}">
+        <div class="pos-head"><h4>${safe(position.title)}${programOnly}</h4>${removePositionButton}</div>
+        ${rows}
+        ${addButton}
+      </div>`;
+  });
+
+  let lockedNotice = '';
+  let addPositionForm = '';
+  let footer = '';
+  if (editable) {
+    const programs = setup.programs.map((name) => `<option value="${name}">Representative: ${name}</option>`).join('');
+    addPositionForm = `
+      <div class="add-position">
+        <label>New position
+          <select id="new-kind" onchange="chooseKind(this.value)"><option value="">General position (all students)</option>${programs}</select>
+        </label>
+        <label id="new-title-box">Position title
+          <input id="new-title" placeholder="e.g. Peace Officer">
+        </label>
+        <button class="btn ghost" onclick="addPosition()">+ Add position</button>
+      </div>`;
+    footer = `
+      <div class="setup-foot">
+        <div class="checks" id="checks"></div>
+        <button class="btn gold" id="open-button" onclick="openVoting()">Open voting</button>
+      </div>`;
+  } else {
+    const when = setup.status === 'OPEN' ? 'during voting' : 'after the election';
+    lockedNotice = `
+      <div class="locked"><div><strong>Setup is locked</strong><span>Positions, candidates and schedule can't be changed ${when}.</span></div><span class="pill">Locked</span></div>`;
+  }
+
+  drawMain(`
+    <h1>Create election</h1>
+    <p class="lede">Set the schedule, positions and candidates before opening voting.</p>
+    ${lockedNotice}
+    <div class="panel">
+      <div class="panel-head"><h3 class="plain">Election details</h3></div>
+      <div class="field-row"><label>Election title<input value="${safe(setup.title)}" oninput="typeDetail('title', this.value)" ${disabled}></label></div>
+      <div class="two">
+        <label>Starts<input type="datetime-local" value="${setup.start}" oninput="typeDetail('start', this.value)" ${disabled}></label>
+        <label>Ends<input type="datetime-local" value="${setup.end}" oninput="typeDetail('end', this.value)" ${disabled}></label>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3 class="plain">Positions &amp; candidates</h3><span>${setup.positions.length} positions</span></div>
+      <div class="pos-grid">${positions}</div>
+      ${addPositionForm}
+    </div>
+    ${footer}`);
+  updateChecks();
+}
+
+function updateChecks() {
+  const box = document.getElementById('checks');
+  if (!box) {
+    return;
+  }
+  const timeOk = setup.start !== '' && setup.end > setup.start;
+  const candidatesOk = setup.positions.length > 0 &&
+    setup.positions.every((position) => position.candidates.some((name) => name.trim() !== ''));
+
+  const line = (ok, text) => `<span class="${ok ? 'ok' : 'bad'}">${ok ? '✓' : '✗'} ${text}</span>`;
+  const note = `<span class="${saveFailed ? 'note err' : 'note'}">${safe(saveMessage)}</span>`;
+  box.innerHTML = line(timeOk, 'Start time is before end time') + line(candidatesOk, 'All positions have candidates') + note;
+  document.getElementById('open-button').disabled = !(timeOk && candidatesOk && !saveFailed);
+}
+
+function typeDetail(field, value) {
+  setup[field] = value;
+  saveSoon();
+}
+
+function typeCandidate(p, c, value) {
+  setup.positions[p].candidates[c] = value;
+  saveSoon();
+}
+
+function addCandidate(p) {
+  setup.positions[p].candidates.push('');
+  drawSetup();
+  const inputs = document.querySelectorAll(`#pos-${p} .cand-input`);
+  inputs[inputs.length - 1].focus();
+  saveSoon();
+}
+
+function removeCandidate(p, c) {
+  setup.positions[p].candidates.splice(c, 1);
+  drawSetup();
+  saveSoon();
+}
+
+async function removePosition(p) {
+  const sure = await popup('Confirm', `Remove ${setup.positions[p].title}?`,
+    'This also removes all of its candidates.', 'Remove position', 'Keep position');
+  if (sure) {
+    setup.positions.splice(p, 1);
+    drawSetup();
+    saveSoon();
+  }
+}
+
+function chooseKind(program) {
+  document.getElementById('new-title-box').hidden = program !== '';
+}
+
+function addPosition() {
+  const program = document.getElementById('new-kind').value;
+  const typed = document.getElementById('new-title').value.trim();
+  const title = program ? `Representative: ${program}` : typed;
+  if (!title) {
+    document.getElementById('new-title').focus();
+    return;
+  }
+  if (setup.positions.some((position) => position.title.toLowerCase() === title.toLowerCase())) {
+    errorPopup(`Position "${title}" already exists.`);
+    return;
+  }
+  setup.positions.push({ title: title, program: program, candidates: [''] });
+  drawSetup();
+  saveSoon();
+}
+
+function saveSoon() {
+  saveMessage = 'Saving…';
+  saveFailed = false;
+  updateChecks();
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNow, 700);
+}
+
+async function saveNow() {
+  clearTimeout(saveTimer);
+  saveTimer = null;
+  if (setup.status !== 'SETUP') {
+    return true;
+  }
+  const values = [['title', setup.title], ['start', setup.start], ['end', setup.end]];
+  for (const position of setup.positions) {
+    values.push(['position', [position.title, ...position.candidates].join('\n')]);
+  }
+  try {
+    await sendData('/api/admin/save', values);
+    saveMessage = 'All changes saved';
+    saveFailed = false;
+  } catch (error) {
+    saveMessage = error.message;
+    saveFailed = true;
+    if (error.status === 401) {
+      adminError(error);
+    }
+  }
+  updateChecks();
+  return !saveFailed;
+}
+
+async function openVoting() {
+  if (!(await saveNow())) {
+    return;
+  }
+  try {
+    await sendData('/api/admin/open', {});
+    openAdminPage('control');
+  } catch (error) {
+    adminError(error);
+  }
+}
+
+
+function drawControl() {
+  if (stats.status === 'SETUP') {
+    drawMain(`
+      <p class="eyebrow">Admin</p>
+      <h1>Voting has not started</h1>
+      <p class="lede">Complete the election setup, then open voting for students.</p>
+      <button class="btn gold" onclick="openAdminPage('setup')">Go to election setup</button>`);
+    return;
+  }
+
+  const open = stats.status === 'OPEN';
+  let bottomRow;
+  if (open) {
+    bottomRow = `
+      <div class="close-row">
+        <div><strong>Close voting</strong><span>Closing ends ballot submission and unlocks the final results.</span></div>
+        <button class="btn maroon" onclick="closeVoting()">Close voting</button>
+      </div>`;
+  } else {
+    bottomRow = `
+      <div class="close-row">
+        <div><strong>Voting is closed</strong><span>Final results are available. Start a new election to clear all ballots and begin again.</span></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn ghost" onclick="openAdminPage('results')">View results</button>
+          <button class="btn maroon" onclick="newElection()">Start new election</button>
+        </div>
+      </div>`;
+  }
+
+  const day = (time) => new Date(time).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const clock = (time) => new Date(time).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  const date = day(stats.start) === day(stats.end) ? day(stats.start) : `${day(stats.start)} to ${day(stats.end)}`;
+
+  drawMain(`
+    <p class="eyebrow">Admin</p>
+    <h1>${open ? 'Voting is open' : 'Voting is closed'}</h1>
+    <p class="lede">${open ? 'Monitor participation and close the election when the voting window ends.' : 'Ballot submission has ended.'}</p>
+    <div class="locked"><div><strong>Setup is locked${open ? ' during voting' : ''}</strong><span>Positions, candidates and schedule can't be changed until a new election is started.</span></div><span class="pill">Locked</span></div>
+    <h2 class="plain">Student participation status</h2>
+    <div class="tiles">
+      ${tile('Eligible students', stats.eligible)}
+      ${tile('Participated', stats.participated, stats.turnout + '% turnout')}
+      ${tile('Ballots submitted', stats.voted)}
+      ${tile('Abstained', stats.abstained)}
+      ${tile('Not yet participated', stats.notVoted)}
+    </div>
+    <div class="card-grid">
+      <div class="panel">
+        <h3 class="plain">Voting window</h3>
+        <p style="margin-top:6px">${date}</p>
+        <p class="window-time">${clock(stats.start)} – ${clock(stats.end)}</p>
+        <p class="lede">${open ? 'Voting is accepting ballots. Results stay hidden until you close voting.' : 'The voting window has ended.'}</p>
+      </div>
+      <div class="panel">
+        <h3 class="plain">Admin boundary</h3>
+        <p style="margin:10px 0"><span class="pill green">Ballot anonymous</span></p>
+        <p class="lede">You can manage election status and view aggregate turnout only. Individual voting choices are never visible.</p>
+      </div>
+    </div>
+    ${bottomRow}`);
+}
+
+async function refreshStats() {
+  try {
+    stats = await getData('/api/admin/stats');
+    if (adminPage === 'control') {
+      drawControl();
+    }
+  } catch (error) {
+    adminError(error);
+  }
+}
+
+async function closeVoting() {
+  const sure = await popup('Confirm', 'Close voting now?',
+    'Students will no longer be able to submit ballots.', 'Close voting', 'Keep voting open');
+  if (!sure) {
+    return;
+  }
+  try {
+    await sendData('/api/admin/close', {});
+    openAdminPage('control');
+  } catch (error) {
+    adminError(error);
+  }
+}
+
+async function newElection() {
+  const sure = await popup('Confirm', 'Start a new election?',
+    'This clears every ballot, vote count and voting status. This cannot be undone.', 'Start new election', 'Cancel');
+  if (!sure) {
+    return;
+  }
+  try {
+    await sendData('/api/admin/reset', {});
+    openAdminPage('setup');
+  } catch (error) {
+    adminError(error);
+  }
+}
+
+function drawAdminResults() {
+  if (results.available) {
+    drawMain(resultsContent(results));
+    return;
+  }
+  drawMain(`
+    <p class="eyebrow">Admin</p>
+    <h1>Results not available yet</h1>
+    <p class="lede">${results.status === 'OPEN' ? 'Close voting to unlock the final results.' : 'Open and close voting to generate results.'}</p>
+    <button class="btn gold" onclick="openAdminPage('control')">Go to voting control</button>`);
+}
+
+
+async function start() {
+  try {
+    mode = (await getData('/api/mode')).mode;
+    if (mode === 'admin') {
+      document.title = 'Admin | Supreme Student Council Voting System';
+      showAdminLogin();
+    } else {
+      electionStatus = (await getData('/api/state')).status;
+      showStudentLogin();
+    }
+  } catch (error) {
+    app.innerHTML = '<div class="loading">Cannot reach the voting server. Start VotingSystem.java and reload this page.</div>';
+  }
+}
+
+start();
+</script>
+</body>
+</html>
