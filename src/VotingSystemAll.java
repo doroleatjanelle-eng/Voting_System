@@ -27,7 +27,13 @@ public class VotingSystemAll {
     
     static class VotingSystem {
         public static void main(String[] args) throws IOException {
-            Election election = new Election(Path.of("data"));
+            Election election;
+            try {
+                election = new Election(Path.of("data"));
+            } catch (IOException e) {
+                System.err.println("Voting system could not start: " + e.getMessage());
+                return;
+            }
 
             startWebsite(election, 8080, false); 
             startWebsite(election, 8081, true);  
@@ -410,44 +416,61 @@ public class VotingSystemAll {
 
         Election(Path folder) throws IOException {
             this.folder = folder;
-            if (!Files.exists(folder.resolve("students.csv"))) {
-                throw new IOException("Missing data files. Run the program inside the project folder, next to the 'data' folder.");
+            try {
+                loadStudents();
+                loadAdmins();
+                loadElectionDetails();
+                loadPositionsAndCandidates();
+            } catch (IOException e) {
+                throw e;
+            } catch (RuntimeException e) {
+                throw new IOException("Election data is damaged or invalid. Check the CSV values and restart the program.", e);
             }
-            loadStudents();
-            loadAdmins();
-            loadElectionDetails();
-            loadPositionsAndCandidates();
         }
 
         
 
         private void loadStudents() throws IOException {
-            for (String[] row : Csv.read(folder.resolve("students.csv"))) {
+            for (String[] row : Csv.read(folder.resolve("students.csv"),
+                    "student_id,name,password,year_level,block,program,voting_status")) {
                
                 students.add(new Student(row[0], row[1], row[2], Integer.parseInt(row[3]), row[4], row[5],
                         VotingStatus.valueOf(row[6])));
             }
+            if (students.isEmpty()) {
+                throw new IOException("students.csv has no student records. Restore the student data and restart.");
+            }
         }
 
         private void loadAdmins() throws IOException {
-            for (String[] row : Csv.read(folder.resolve("admins.csv"))) {
+            for (String[] row : Csv.read(folder.resolve("admins.csv"), "admin_id,name,pin")) {
                 admins.add(new Admin(row[0], row[1], row[2]));
+            }
+            if (admins.isEmpty()) {
+                throw new IOException("admins.csv has no administrator records. Add an admin row and restart.");
             }
         }
 
         private void loadElectionDetails() throws IOException {
-            String[] row = Csv.read(folder.resolve("election.csv")).get(0);
+            List<String[]> rows = Csv.read(folder.resolve("election.csv"), "title,start_time,end_time,status");
+            if (rows.size() != 1) {
+                throw new IOException("election.csv must contain exactly one election record.");
+            }
+            String[] row = rows.get(0);
             title = row[0];
             startTime = row[1];
             endTime = row[2];
             status = row[3];
+            if (title.isBlank() || !(status.equals(SETUP) || status.equals(OPEN) || status.equals(CLOSED))) {
+                throw new IOException("election.csv has an empty title or invalid election status.");
+            }
         }
 
         private void loadPositionsAndCandidates() throws IOException {
-            for (String[] row : Csv.read(folder.resolve("positions.csv"))) {
+            for (String[] row : Csv.read(folder.resolve("positions.csv"), "position_id,title")) {
                 positions.add(PositionFactory.create(Integer.parseInt(row[0]), row[1]));
             }
-            for (String[] row : Csv.read(folder.resolve("candidates.csv"))) {
+            for (String[] row : Csv.read(folder.resolve("candidates.csv"), "candidate_id,position_id,name,votes")) {
                 
                 for (Position position : positions) {
                     if (position.getId() == Integer.parseInt(row[1])) {
@@ -1182,13 +1205,30 @@ public class VotingSystemAll {
     static class Csv {
 
       
-        static List<String[]> read(Path file) throws IOException {
-            List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
+        static List<String[]> read(Path file, String expectedHeader) throws IOException {
+            if (!Files.isRegularFile(file)) {
+                throw new IOException("Missing data file: " + file.getFileName() + ". Restore it to the data folder and restart.");
+            }
+            List<String> lines;
+            try {
+                lines = Files.readAllLines(file, StandardCharsets.UTF_8);
+            } catch (IOException e) {
+                throw new IOException("Could not read " + file.getFileName() + ". Check that it is a valid UTF-8 CSV file.", e);
+            }
+            if (lines.isEmpty() || !lines.get(0).trim().equals(expectedHeader)) {
+                throw new IOException("Invalid or missing header in " + file.getFileName() + ". Restore the original CSV header.");
+            }
             List<String[]> rows = new ArrayList<>();
+            int expectedColumns = expectedHeader.split(",", -1).length;
             for (int i = 1; i < lines.size(); i++) {
                 String line = lines.get(i);
                 if (!line.isBlank()) {
-                    rows.add(line.split(",", -1)); 
+                    String[] row = line.split(",", -1);
+                    if (row.length != expectedColumns) {
+                        throw new IOException("Damaged row " + (i + 1) + " in " + file.getFileName()
+                                + ". Check that every row has " + expectedColumns + " columns.");
+                    }
+                    rows.add(row);
                 }
             }
             return rows;
