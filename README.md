@@ -113,8 +113,6 @@ Voting_System_Project/
 `-- run_tests.bat / run_tests.sh  Compile and run tests
 ```
 
-See [UML_Diagrams.md](docs/UML_Diagrams.md) for the class, use-case, and sequence diagrams.
-
 ## Notes
 
 - The server binds to the local computer and is intended for classroom demonstrations.
