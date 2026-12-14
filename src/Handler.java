@@ -81,7 +81,11 @@ public class Handler implements HttpHandler {
                 requirePost(exchange);
                 List<Integer> candidateIds = new ArrayList<>();
                 for (String id : values(readForm(exchange), "candidate")) {
-                    candidateIds.add(Integer.parseInt(id));
+                    try {
+                        candidateIds.add(Integer.parseInt(id));
+                    } catch (NumberFormatException e) {
+                        throw new IllegalArgumentException("Candidate selection is invalid. Please choose from the ballot.");
+                    }
                 }
                 election.vote(student, candidateIds);
                 return signOut(exchange);
@@ -237,8 +241,14 @@ public class Handler implements HttpHandler {
         for (String pair : text.split("&")) {
             String[] parts = pair.split("=", 2);
             if (parts.length == 2) {
-                String name = URLDecoder.decode(parts[0], StandardCharsets.UTF_8);
-                String value = URLDecoder.decode(parts[1], StandardCharsets.UTF_8);
+                String name;
+                String value;
+                try {
+                    name = URLDecoder.decode(parts[0], StandardCharsets.UTF_8);
+                    value = URLDecoder.decode(parts[1], StandardCharsets.UTF_8);
+                } catch (IllegalArgumentException e) {
+                    throw new IllegalArgumentException("The submitted form contains invalid input. Please check your entries.");
+                }
                 form.computeIfAbsent(name, key -> new ArrayList<>()).add(value);
             }
         }
