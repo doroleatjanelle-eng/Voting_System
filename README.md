@@ -6,7 +6,6 @@ The project uses Java, the JDK's built-in HTTP server, and a plain HTML/CSS/Java
 
 ## Requirements
 
-- JDK 11 or newer, including `javac`
 - A modern web browser
 - Ports `8080` and `8081` available on the local computer
 
