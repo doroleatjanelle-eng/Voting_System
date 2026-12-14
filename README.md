@@ -83,13 +83,6 @@ Changes are saved as the election runs and loaded the next time it starts. Keep 
 ```powershell
 .\run_tests.bat
 ```
-
-### macOS or Linux
-
-```sh
-./run_tests.sh
-```
-
 The tests use temporary copies of the CSV files, so they do not change the election data in `data/`.
 
 ## Project files
